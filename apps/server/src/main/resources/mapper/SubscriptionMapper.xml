@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kapp.trade.infrastructure.persistence.mapper.SubscriptionMapper">
+
+    <sql id="SubFilter">
+        <where>
+            <if test="userId != null and userId != ''">
+                AND user_id = #{userId}
+            </if>
+            <if test="channel != null and channel != ''">
+                AND channel = #{channel}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="findById" resultType="com.kapp.trade.infrastructure.persistence.po.SubscriptionPO">
+        SELECT * FROM tc_subscription WHERE id = #{id}
+    </select>
+
+    <select id="findBySubscriptionNo" resultType="com.kapp.trade.infrastructure.persistence.po.SubscriptionPO">
+        SELECT * FROM tc_subscription WHERE subscription_no = #{subscriptionNo}
+    </select>
+
+    <select id="findActiveByUserAndChannel" resultType="com.kapp.trade.infrastructure.persistence.po.SubscriptionPO">
+        SELECT * FROM tc_subscription
+        WHERE user_id = #{userId}
+          AND channel = #{channel}
+          AND plan_id = #{planId}
+          AND status IN ('ACTIVE', 'GRACE_PERIOD')
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <select id="findActiveAutoRenewByUserAndPlan" resultType="com.kapp.trade.infrastructure.persistence.po.SubscriptionPO">
+        SELECT * FROM tc_subscription
+        WHERE user_id = #{userId}
+          AND plan_id = #{planId}
+          AND status IN ('ACTIVE', 'GRACE_PERIOD')
+          AND auto_renew_enabled = 1
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <select id="findByUserId" resultType="com.kapp.trade.infrastructure.persistence.po.SubscriptionPO">
+        SELECT * FROM tc_subscription
+        WHERE user_id = #{userId}
+        ORDER BY created_at DESC, id DESC
+    </select>
+
+    <select id="findByChannelAgreement" resultType="com.kapp.trade.infrastructure.persistence.po.SubscriptionPO">
+        SELECT * FROM tc_subscription
+        WHERE channel = #{channel}
+          AND external_agreement_no = #{externalAgreementNo}
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <select id="queryList" resultType="com.kapp.trade.infrastructure.persistence.po.SubscriptionPO">
+        SELECT * FROM tc_subscription
+        <include refid="SubFilter"/>
+        ORDER BY created_at DESC, id DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countList" resultType="long">
+        SELECT COUNT(*) FROM tc_subscription
+        <include refid="SubFilter"/>
+    </select>
+
+    <insert id="insert" parameterType="com.kapp.trade.infrastructure.persistence.po.SubscriptionPO" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tc_subscription (
+            subscription_no, user_id, plan_id, plan_code, plan_name, period_type,
+            channel, external_agreement_no, status, auto_renew_enabled,
+            current_period_start, current_period_end, next_billing_at,
+            renew_price_cents, currency, renewal_count, cancel_reason, cancelled_at,
+            version, created_at, updated_at
+        ) VALUES (
+            #{subscriptionNo}, #{userId}, #{planId}, #{planCode}, #{planName}, #{periodType},
+            #{channel}, #{externalAgreementNo}, #{status}, #{autoRenewEnabled},
+            #{currentPeriodStart}, #{currentPeriodEnd}, #{nextBillingAt},
+            #{renewPriceCents}, #{currency}, #{renewalCount}, #{cancelReason}, #{cancelledAt},
+            0, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <update id="updateOnRenewal">
+        UPDATE tc_subscription
+        SET status = #{status},
+            current_period_start = #{currentPeriodStart},
+            current_period_end = #{currentPeriodEnd},
+            next_billing_at = #{nextBillingAt},
+            renewal_count = #{renewalCount},
+            version = version + 1,
+            updated_at = #{updatedAt}
+        WHERE subscription_no = #{subscriptionNo}
+    </update>
+
+    <update id="cancelAutoRenew">
+        UPDATE tc_subscription
+        SET status = #{status},
+            auto_renew_enabled = 0,
+            next_billing_at = NULL,
+            cancel_reason = #{cancelReason},
+            cancelled_at = #{cancelledAt},
+            version = version + 1,
+            updated_at = #{updatedAt}
+        WHERE subscription_no = #{subscriptionNo}
+    </update>
+</mapper>

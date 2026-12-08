@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kapp.trade.infrastructure.persistence.mapper.PaymentTransactionMapper">
+
+    <select id="findByOrderNo" resultType="com.kapp.trade.infrastructure.persistence.po.PaymentTransactionPO">
+        SELECT * FROM tc_payment_transaction
+        WHERE order_no = #{orderNo}
+        ORDER BY created_at DESC, id DESC
+    </select>
+
+    <select id="findLatestPayByOrderNo" resultType="com.kapp.trade.infrastructure.persistence.po.PaymentTransactionPO">
+        SELECT * FROM tc_payment_transaction
+        WHERE order_no = #{orderNo}
+          AND tx_type IN ('PAY', 'IAP_VERIFY', 'AUTO_DEBIT')
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <insert id="insert" parameterType="com.kapp.trade.infrastructure.persistence.po.PaymentTransactionPO" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tc_payment_transaction (
+            tx_no, order_no, channel, tx_type, amount_cents, currency, tx_status,
+            channel_trade_no, channel_buyer_id, raw_request, raw_response, fail_reason,
+            completed_at, created_at, updated_at
+        ) VALUES (
+            #{txNo}, #{orderNo}, #{channel}, #{txType}, #{amountCents}, #{currency}, #{txStatus},
+            #{channelTradeNo}, #{channelBuyerId}, #{rawRequest}, #{rawResponse}, #{failReason},
+            #{completedAt}, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <update id="markSuccess">
+        UPDATE tc_payment_transaction
+        SET tx_status = 'SUCCESS',
+            channel_trade_no = #{channelTradeNo},
+            channel_buyer_id = COALESCE(#{channelBuyerId}, channel_buyer_id),
+            raw_response = COALESCE(#{rawResponse}, raw_response),
+            completed_at = #{completedAt},
+            updated_at = #{updatedAt}
+        WHERE tx_no = #{txNo}
+    </update>
+</mapper>

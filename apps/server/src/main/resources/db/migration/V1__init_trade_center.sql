@@ -1,0 +1,183 @@
+CREATE TABLE tc_membership_plan (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    plan_code VARCHAR(64) NOT NULL,
+    plan_name VARCHAR(128) NOT NULL,
+    description VARCHAR(512) NULL,
+    billing_mode VARCHAR(32) NOT NULL,
+    period_type VARCHAR(32) NOT NULL,
+    duration_days INT NOT NULL,
+    list_price_cents BIGINT NOT NULL,
+    sale_price_cents BIGINT NOT NULL,
+    renew_price_cents BIGINT NULL,
+    currency VARCHAR(16) NOT NULL DEFAULT 'CNY',
+    status VARCHAR(32) NOT NULL DEFAULT 'ON_SALE',
+    sort_order INT NOT NULL DEFAULT 0,
+    version INT NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    UNIQUE KEY uk_plan_code (plan_code)
+);
+
+CREATE TABLE tc_plan_channel_mapping (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    plan_id BIGINT NOT NULL,
+    channel VARCHAR(32) NOT NULL,
+    external_product_id VARCHAR(128) NOT NULL,
+    external_base_plan_id VARCHAR(128) NULL,
+    external_offer_id VARCHAR(128) NULL,
+    channel_price_cents BIGINT NOT NULL,
+    currency VARCHAR(16) NOT NULL DEFAULT 'CNY',
+    enabled TINYINT NOT NULL DEFAULT 1,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    UNIQUE KEY uk_plan_channel (plan_id, channel)
+);
+
+CREATE TABLE tc_trade_order (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    order_no VARCHAR(64) NOT NULL,
+    user_id VARCHAR(64) NOT NULL,
+    user_nickname VARCHAR(128) NULL,
+    plan_id BIGINT NOT NULL,
+    plan_code VARCHAR(64) NOT NULL,
+    plan_name VARCHAR(128) NOT NULL,
+    billing_mode VARCHAR(32) NOT NULL,
+    period_type VARCHAR(32) NOT NULL,
+    duration_days INT NOT NULL,
+    order_type VARCHAR(32) NOT NULL,
+    subscription_id BIGINT NULL,
+    channel VARCHAR(32) NOT NULL,
+    amount_cents BIGINT NOT NULL,
+    currency VARCHAR(16) NOT NULL DEFAULT 'CNY',
+    order_status VARCHAR(32) NOT NULL,
+    channel_trade_no VARCHAR(128) NULL,
+    idempotency_key VARCHAR(128) NOT NULL,
+    paid_at DATETIME NULL,
+    expire_at DATETIME NOT NULL,
+    closed_at DATETIME NULL,
+    remark VARCHAR(512) NULL,
+    version INT NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    UNIQUE KEY uk_order_no (order_no),
+    UNIQUE KEY uk_idempotency_key (idempotency_key),
+    INDEX idx_order_user_status (user_id, order_status),
+    INDEX idx_order_channel_created (channel, created_at)
+);
+
+CREATE TABLE tc_payment_transaction (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tx_no VARCHAR(64) NOT NULL,
+    order_no VARCHAR(64) NOT NULL,
+    channel VARCHAR(32) NOT NULL,
+    tx_type VARCHAR(32) NOT NULL,
+    amount_cents BIGINT NOT NULL,
+    currency VARCHAR(16) NOT NULL DEFAULT 'CNY',
+    tx_status VARCHAR(32) NOT NULL,
+    channel_trade_no VARCHAR(128) NULL,
+    channel_buyer_id VARCHAR(128) NULL,
+    raw_request TEXT NULL,
+    raw_response TEXT NULL,
+    fail_reason VARCHAR(512) NULL,
+    completed_at DATETIME NULL,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    UNIQUE KEY uk_tx_no (tx_no),
+    INDEX idx_tx_order_no (order_no)
+);
+
+CREATE TABLE tc_subscription (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    subscription_no VARCHAR(64) NOT NULL,
+    user_id VARCHAR(64) NOT NULL,
+    plan_id BIGINT NOT NULL,
+    plan_code VARCHAR(64) NOT NULL,
+    plan_name VARCHAR(128) NOT NULL,
+    period_type VARCHAR(32) NOT NULL,
+    channel VARCHAR(32) NOT NULL,
+    external_agreement_no VARCHAR(128) NULL,
+    status VARCHAR(32) NOT NULL,
+    auto_renew_enabled TINYINT NOT NULL DEFAULT 1,
+    current_period_start DATETIME NOT NULL,
+    current_period_end DATETIME NOT NULL,
+    next_billing_at DATETIME NULL,
+    renew_price_cents BIGINT NOT NULL,
+    currency VARCHAR(16) NOT NULL DEFAULT 'CNY',
+    renewal_count INT NOT NULL DEFAULT 0,
+    cancel_reason VARCHAR(256) NULL,
+    cancelled_at DATETIME NULL,
+    version INT NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    UNIQUE KEY uk_subscription_no (subscription_no),
+    INDEX idx_sub_user_status (user_id, status),
+    INDEX idx_sub_agreement (channel, external_agreement_no)
+);
+
+CREATE TABLE tc_user_entitlement (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id VARCHAR(64) NOT NULL,
+    vip_level VARCHAR(32) NOT NULL DEFAULT 'VIP',
+    status VARCHAR(32) NOT NULL,
+    effective_start_at DATETIME NOT NULL,
+    effective_end_at DATETIME NOT NULL,
+    total_days_granted INT NOT NULL DEFAULT 0,
+    last_order_no VARCHAR(64) NULL,
+    version INT NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    UNIQUE KEY uk_entitlement_user (user_id)
+);
+
+CREATE TABLE tc_refund_order (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    refund_no VARCHAR(64) NOT NULL,
+    order_no VARCHAR(64) NOT NULL,
+    channel VARCHAR(32) NOT NULL,
+    refund_amount_cents BIGINT NOT NULL,
+    currency VARCHAR(16) NOT NULL DEFAULT 'CNY',
+    refund_status VARCHAR(32) NOT NULL,
+    reason VARCHAR(256) NOT NULL,
+    operator VARCHAR(64) NOT NULL,
+    revoke_entitlement TINYINT NOT NULL DEFAULT 1,
+    channel_refund_no VARCHAR(128) NULL,
+    fail_reason VARCHAR(512) NULL,
+    refunded_at DATETIME NULL,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    UNIQUE KEY uk_refund_no (refund_no),
+    INDEX idx_refund_order_no (order_no)
+);
+
+CREATE TABLE tc_channel_webhook_log (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    event_id VARCHAR(128) NOT NULL,
+    channel VARCHAR(32) NOT NULL,
+    event_type VARCHAR(64) NOT NULL,
+    order_no VARCHAR(64) NULL,
+    subscription_no VARCHAR(64) NULL,
+    verify_status VARCHAR(32) NOT NULL,
+    process_status VARCHAR(32) NOT NULL,
+    payload TEXT NOT NULL,
+    error_message VARCHAR(512) NULL,
+    received_at DATETIME NOT NULL,
+    processed_at DATETIME NULL,
+    UNIQUE KEY uk_channel_event (channel, event_id),
+    INDEX idx_webhook_order (order_no)
+);
+
+CREATE TABLE tc_channel_config (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    channel VARCHAR(32) NOT NULL,
+    display_name VARCHAR(64) NOT NULL,
+    enabled TINYINT NOT NULL DEFAULT 1,
+    sandbox_mode TINYINT NOT NULL DEFAULT 1,
+    supports_auto_renew TINYINT NOT NULL DEFAULT 1,
+    app_id VARCHAR(128) NOT NULL,
+    merchant_or_bundle_id VARCHAR(128) NOT NULL,
+    notify_url VARCHAR(256) NOT NULL,
+    extra_config_json TEXT NULL,
+    updated_by VARCHAR(64) NOT NULL,
+    updated_at DATETIME NOT NULL,
+    UNIQUE KEY uk_channel (channel)
+);

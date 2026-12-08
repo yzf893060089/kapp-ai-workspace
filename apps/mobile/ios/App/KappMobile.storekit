@@ -1,0 +1,219 @@
+{
+  "identifier" : "A1B2C3D4-1111-4444-8888-202612080001",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "25.00",
+      "familyShareable" : false,
+      "internalID" : "20260011",
+      "localizations" : [
+        {
+          "description" : "单次购买 31 天 KappFit VIP 会员，到期不自动续费",
+          "displayName" : "VIP 月卡（单次）",
+          "locale" : "zh_CN"
+        }
+      ],
+      "productID" : "com.kapp.vip.month.once",
+      "referenceName" : "VIP Month Once",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "68.00",
+      "familyShareable" : false,
+      "internalID" : "20260012",
+      "localizations" : [
+        {
+          "description" : "单次购买 92 天 KappFit VIP 会员，到期不自动续费",
+          "displayName" : "VIP 季卡（单次）",
+          "locale" : "zh_CN"
+        }
+      ],
+      "productID" : "com.kapp.vip.quarter.once",
+      "referenceName" : "VIP Quarter Once",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "228.00",
+      "familyShareable" : false,
+      "internalID" : "20260013",
+      "localizations" : [
+        {
+          "description" : "单次购买 365 天 KappFit VIP 会员，到期不自动续费",
+          "displayName" : "VIP 年卡（单次）",
+          "locale" : "zh_CN"
+        }
+      ],
+      "productID" : "com.kapp.vip.year.once",
+      "referenceName" : "VIP Year Once",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "20260000",
+    "_developerTeamID" : "KAPPFITDEV",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "zh_Hans",
+    "_storefront" : "CHN",
+    "_storeKitErrors" : [
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Load Products"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Purchase"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Verification"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Store Sync"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Subscription Status"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Transaction"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Manage Subscriptions Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Refund Request Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Offer Code Redeem Sheet"
+      }
+    ]
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "20260001",
+      "localizations" : [
+        {
+          "description" : "KappFit VIP 连续包期会员",
+          "displayName" : "KappFit VIP 会员",
+          "locale" : "zh_CN"
+        }
+      ],
+      "name" : "sub_group_vip",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "19.00",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "20260101",
+          "introductoryOffer" : {
+            "displayPrice" : "15.00",
+            "internalID" : "20260201",
+            "numberOfPeriods" : 1,
+            "paymentMode" : "payAsYouGo",
+            "subscriptionPeriod" : "P1M"
+          },
+          "localizations" : [
+            {
+              "description" : "连续包月 VIP，首月特惠 ¥15.00，次月起 ¥19.00/月",
+              "displayName" : "VIP 连续包月",
+              "locale" : "zh_CN"
+            }
+          ],
+          "productID" : "com.kapp.vip.month.auto",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "VIP Month Auto",
+          "subscriptionGroupID" : "20260001",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "58.00",
+          "familyShareable" : false,
+          "groupNumber" : 2,
+          "internalID" : "20260102",
+          "introductoryOffer" : {
+            "displayPrice" : "48.00",
+            "internalID" : "20260202",
+            "numberOfPeriods" : 1,
+            "paymentMode" : "payAsYouGo",
+            "subscriptionPeriod" : "P3M"
+          },
+          "localizations" : [
+            {
+              "description" : "连续包季 VIP，首季特惠 ¥48.00，次季起 ¥58.00/季",
+              "displayName" : "VIP 连续包季",
+              "locale" : "zh_CN"
+            }
+          ],
+          "productID" : "com.kapp.vip.quarter.auto",
+          "recurringSubscriptionPeriod" : "P3M",
+          "referenceName" : "VIP Quarter Auto",
+          "subscriptionGroupID" : "20260001",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "198.00",
+          "familyShareable" : false,
+          "groupNumber" : 3,
+          "internalID" : "20260103",
+          "introductoryOffer" : {
+            "displayPrice" : "168.00",
+            "internalID" : "20260203",
+            "numberOfPeriods" : 1,
+            "paymentMode" : "payAsYouGo",
+            "subscriptionPeriod" : "P1Y"
+          },
+          "localizations" : [
+            {
+              "description" : "连续包年 VIP，首年特惠 ¥168.00，次年起 ¥198.00/年",
+              "displayName" : "VIP 连续包年",
+              "locale" : "zh_CN"
+            }
+          ],
+          "productID" : "com.kapp.vip.year.auto",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "VIP Year Auto",
+          "subscriptionGroupID" : "20260001",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kapp.trade.infrastructure.persistence.mapper.ChannelConfigMapper">
+
+    <select id="findAll" resultType="com.kapp.trade.infrastructure.persistence.po.ChannelConfigPO">
+        SELECT * FROM tc_channel_config ORDER BY id ASC
+    </select>
+
+    <select id="findByChannel" resultType="com.kapp.trade.infrastructure.persistence.po.ChannelConfigPO">
+        SELECT * FROM tc_channel_config WHERE channel = #{channel}
+    </select>
+
+    <update id="update" parameterType="com.kapp.trade.infrastructure.persistence.po.ChannelConfigPO">
+        UPDATE tc_channel_config
+        SET display_name = #{displayName},
+            enabled = #{enabled},
+            sandbox_mode = #{sandboxMode},
+            supports_auto_renew = #{supportsAutoRenew},
+            app_id = #{appId},
+            merchant_or_bundle_id = #{merchantOrBundleId},
+            notify_url = #{notifyUrl},
+            extra_config_json = #{extraConfigJson},
+            updated_by = #{updatedBy},
+            updated_at = #{updatedAt}
+        WHERE channel = #{channel}
+    </update>
+</mapper>

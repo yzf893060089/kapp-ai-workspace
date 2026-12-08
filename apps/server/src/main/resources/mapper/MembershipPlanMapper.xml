@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kapp.trade.infrastructure.persistence.mapper.MembershipPlanMapper">
+
+    <sql id="PlanFilter">
+        <where>
+            <if test="billingMode != null and billingMode != ''">
+                AND billing_mode = #{billingMode}
+            </if>
+            <if test="periodType != null and periodType != ''">
+                AND period_type = #{periodType}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (plan_code LIKE CONCAT('%', #{keyword}, '%') OR plan_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <select id="findById" resultType="com.kapp.trade.infrastructure.persistence.po.MembershipPlanPO">
+        SELECT * FROM tc_membership_plan WHERE id = #{id}
+    </select>
+
+    <select id="findByPlanCode" resultType="com.kapp.trade.infrastructure.persistence.po.MembershipPlanPO">
+        SELECT * FROM tc_membership_plan WHERE plan_code = #{planCode}
+    </select>
+
+    <select id="queryList" resultType="com.kapp.trade.infrastructure.persistence.po.MembershipPlanPO">
+        SELECT * FROM tc_membership_plan
+        <include refid="PlanFilter"/>
+        ORDER BY sort_order ASC, id ASC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countList" resultType="long">
+        SELECT COUNT(*) FROM tc_membership_plan
+        <include refid="PlanFilter"/>
+    </select>
+
+    <insert id="insert" parameterType="com.kapp.trade.infrastructure.persistence.po.MembershipPlanPO" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tc_membership_plan (
+            plan_code, plan_name, description, billing_mode, period_type, duration_days,
+            list_price_cents, sale_price_cents, renew_price_cents, currency, status, sort_order,
+            version, created_at, updated_at
+        ) VALUES (
+            #{planCode}, #{planName}, #{description}, #{billingMode}, #{periodType}, #{durationDays},
+            #{listPriceCents}, #{salePriceCents}, #{renewPriceCents}, #{currency}, #{status}, #{sortOrder},
+            0, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.kapp.trade.infrastructure.persistence.po.MembershipPlanPO">
+        UPDATE tc_membership_plan
+        SET plan_name = #{planName},
+            description = #{description},
+            billing_mode = #{billingMode},
+            period_type = #{periodType},
+            duration_days = #{durationDays},
+            list_price_cents = #{listPriceCents},
+            sale_price_cents = #{salePriceCents},
+            renew_price_cents = #{renewPriceCents},
+            currency = #{currency},
+            sort_order = #{sortOrder},
+            version = version + 1,
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE tc_membership_plan
+        SET status = #{status},
+            version = version + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+</mapper>

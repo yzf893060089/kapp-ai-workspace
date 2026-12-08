@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kapp.trade.infrastructure.persistence.mapper.UserEntitlementMapper">
+
+    <sql id="EntFilter">
+        <where>
+            <if test="userId != null and userId != ''">
+                AND user_id LIKE CONCAT('%', #{userId}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="findByUserId" resultType="com.kapp.trade.infrastructure.persistence.po.UserEntitlementPO">
+        SELECT * FROM tc_user_entitlement WHERE user_id = #{userId}
+    </select>
+
+    <select id="queryList" resultType="com.kapp.trade.infrastructure.persistence.po.UserEntitlementPO">
+        SELECT * FROM tc_user_entitlement
+        <include refid="EntFilter"/>
+        ORDER BY updated_at DESC, id DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countList" resultType="long">
+        SELECT COUNT(*) FROM tc_user_entitlement
+        <include refid="EntFilter"/>
+    </select>
+
+    <insert id="insert" parameterType="com.kapp.trade.infrastructure.persistence.po.UserEntitlementPO" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tc_user_entitlement (
+            user_id, vip_level, status, effective_start_at, effective_end_at,
+            total_days_granted, last_order_no, version, created_at, updated_at
+        ) VALUES (
+            #{userId}, #{vipLevel}, #{status}, #{effectiveStartAt}, #{effectiveEndAt},
+            #{totalDaysGranted}, #{lastOrderNo}, 0, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.kapp.trade.infrastructure.persistence.po.UserEntitlementPO">
+        UPDATE tc_user_entitlement
+        SET vip_level = #{vipLevel},
+            status = #{status},
+            effective_start_at = #{effectiveStartAt},
+            effective_end_at = #{effectiveEndAt},
+            total_days_granted = #{totalDaysGranted},
+            last_order_no = #{lastOrderNo},
+            version = version + 1,
+            updated_at = #{updatedAt}
+        WHERE user_id = #{userId}
+    </update>
+</mapper>

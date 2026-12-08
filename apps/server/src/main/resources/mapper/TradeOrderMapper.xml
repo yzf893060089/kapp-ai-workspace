@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kapp.trade.infrastructure.persistence.mapper.TradeOrderMapper">
+
+    <sql id="OrderFilter">
+        <where>
+            <if test="orderNo != null and orderNo != ''">
+                AND order_no LIKE CONCAT('%', #{orderNo}, '%')
+            </if>
+            <if test="userId != null and userId != ''">
+                AND user_id = #{userId}
+            </if>
+            <if test="channel != null and channel != ''">
+                AND channel = #{channel}
+            </if>
+            <if test="orderStatus != null and orderStatus != ''">
+                AND order_status = #{orderStatus}
+            </if>
+            <if test="billingMode != null and billingMode != ''">
+                AND billing_mode = #{billingMode}
+            </if>
+        </where>
+    </sql>
+
+    <select id="findByOrderNo" resultType="com.kapp.trade.infrastructure.persistence.po.TradeOrderPO">
+        SELECT * FROM tc_trade_order WHERE order_no = #{orderNo}
+    </select>
+
+    <select id="findByIdempotencyKey" resultType="com.kapp.trade.infrastructure.persistence.po.TradeOrderPO">
+        SELECT * FROM tc_trade_order WHERE idempotency_key = #{idempotencyKey}
+    </select>
+
+    <select id="queryList" resultType="com.kapp.trade.infrastructure.persistence.po.TradeOrderPO">
+        SELECT * FROM tc_trade_order
+        <include refid="OrderFilter"/>
+        ORDER BY created_at DESC, id DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countList" resultType="long">
+        SELECT COUNT(*) FROM tc_trade_order
+        <include refid="OrderFilter"/>
+    </select>
+
+    <insert id="insert" parameterType="com.kapp.trade.infrastructure.persistence.po.TradeOrderPO" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tc_trade_order (
+            order_no, user_id, user_nickname, plan_id, plan_code, plan_name,
+            billing_mode, period_type, duration_days, order_type, subscription_id,
+            channel, amount_cents, currency, order_status, channel_trade_no,
+            idempotency_key, paid_at, expire_at, closed_at, remark, version, created_at, updated_at
+        ) VALUES (
+            #{orderNo}, #{userId}, #{userNickname}, #{planId}, #{planCode}, #{planName},
+            #{billingMode}, #{periodType}, #{durationDays}, #{orderType}, #{subscriptionId},
+            #{channel}, #{amountCents}, #{currency}, #{orderStatus}, #{channelTradeNo},
+            #{idempotencyKey}, #{paidAt}, #{expireAt}, #{closedAt}, #{remark}, 0, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <update id="markPaid">
+        UPDATE tc_trade_order
+        SET order_status = 'PAID',
+            channel_trade_no = #{channelTradeNo},
+            subscription_id = COALESCE(#{subscriptionId}, subscription_id),
+            paid_at = #{paidAt},
+            version = version + 1,
+            updated_at = #{updatedAt}
+        WHERE order_no = #{orderNo}
+          AND order_status = 'PENDING_PAY'
+    </update>
+
+    <update id="markClosed">
+        UPDATE tc_trade_order
+        SET order_status = 'CLOSED',
+            closed_at = #{closedAt},
+            version = version + 1,
+            updated_at = #{updatedAt}
+        WHERE order_no = #{orderNo}
+          AND order_status = 'PENDING_PAY'
+    </update>
+
+    <update id="updateRefundStatus">
+        UPDATE tc_trade_order
+        SET order_status = #{orderStatus},
+            version = version + 1,
+            updated_at = #{updatedAt}
+        WHERE order_no = #{orderNo}
+          AND order_status IN ('PAID', 'PARTIAL_REFUNDED')
+    </update>
+
+    <select id="findExpiredPendingOrders" resultType="com.kapp.trade.infrastructure.persistence.po.TradeOrderPO">
+        SELECT * FROM tc_trade_order
+        WHERE order_status = 'PENDING_PAY'
+          AND expire_at &lt; #{deadline}
+        ORDER BY expire_at ASC
+        LIMIT #{limit}
+    </select>
+</mapper>

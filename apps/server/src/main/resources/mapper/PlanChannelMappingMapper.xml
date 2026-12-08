@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kapp.trade.infrastructure.persistence.mapper.PlanChannelMappingMapper">
+
+    <select id="findByPlanId" resultType="com.kapp.trade.infrastructure.persistence.po.PlanChannelMappingPO">
+        SELECT * FROM tc_plan_channel_mapping
+        WHERE plan_id = #{planId}
+        ORDER BY id ASC
+    </select>
+
+    <select id="findByPlanAndChannel" resultType="com.kapp.trade.infrastructure.persistence.po.PlanChannelMappingPO">
+        SELECT * FROM tc_plan_channel_mapping
+        WHERE plan_id = #{planId} AND channel = #{channel}
+    </select>
+
+    <insert id="insert" parameterType="com.kapp.trade.infrastructure.persistence.po.PlanChannelMappingPO" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tc_plan_channel_mapping (
+            plan_id, channel, external_product_id, external_base_plan_id, external_offer_id,
+            channel_price_cents, currency, enabled, created_at, updated_at
+        ) VALUES (
+            #{planId}, #{channel}, #{externalProductId}, #{externalBasePlanId}, #{externalOfferId},
+            #{channelPriceCents}, #{currency}, #{enabled}, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.kapp.trade.infrastructure.persistence.po.PlanChannelMappingPO">
+        UPDATE tc_plan_channel_mapping
+        SET external_product_id = #{externalProductId},
+            external_base_plan_id = #{externalBasePlanId},
+            external_offer_id = #{externalOfferId},
+            channel_price_cents = #{channelPriceCents},
+            currency = #{currency},
+            enabled = #{enabled},
+            updated_at = #{updatedAt}
+        WHERE plan_id = #{planId} AND channel = #{channel}
+    </update>
+</mapper>

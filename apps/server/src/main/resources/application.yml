@@ -1,0 +1,32 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: trade-center-server
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:kapp_trade}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USER:kapp_trade}
+    password: ${DB_PASSWORD:kapp_trade_pass}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.kapp.trade.infrastructure.persistence.po
+  configuration:
+    map-underscore-to-camel-case: true
+
+trade:
+  payment:
+    sandbox-enabled: ${TRADE_SANDBOX_ENABLED:true}
+    order-expire-minutes: 30
+  scheduler:
+    enabled: true
+    order-timeout-ms: 60000

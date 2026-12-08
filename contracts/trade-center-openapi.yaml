@@ -1,0 +1,344 @@
+openapi: 3.1.0
+info:
+  title: Kapp Membership Trade Center API
+  version: 1.0.0
+  description: |
+    会员卡交易中心与管理后台接口契约（单一事实来源）。
+    覆盖商品管理、多渠道收单（支付宝/微信/Apple IAP/Google Play）、连续包期订阅、会员权益、退款与回调审计。
+servers:
+  - url: http://localhost:8080
+    description: Local Spring Boot Server
+tags:
+  - name: AdminDashboard
+  - name: AdminPlans
+  - name: AdminOrders
+  - name: AdminSubscriptions
+  - name: AdminEntitlements
+  - name: AdminRefunds
+  - name: AdminChannels
+  - name: AdminWebhooks
+  - name: TradeRuntime
+  - name: ChannelWebhooks
+  - name: CappCatalog
+  - name: CappMembership
+  - name: CappOrders
+  - name: CappIap
+  - name: CappWebhooks
+
+paths:
+  /api/admin/v1/dashboard/overview:
+    get:
+      tags: [AdminDashboard]
+      summary: 获取交易中心核心指标概览、渠道分布与商品排行
+      responses:
+        "200":
+          description: OK
+
+  /api/admin/v1/plans:
+    get:
+      tags: [AdminPlans]
+      summary: 分页查询会员卡商品列表
+      parameters:
+        - { name: billingMode, in: query, schema: { $ref: "#/components/schemas/BillingMode" } }
+        - { name: periodType, in: query, schema: { $ref: "#/components/schemas/PeriodType" } }
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/PlanStatus" } }
+        - { name: keyword, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 20 } }
+      responses:
+        "200": { description: OK }
+    post:
+      tags: [AdminPlans]
+      summary: 创建会员卡商品
+      responses:
+        "200": { description: OK }
+
+  /api/admin/v1/plans/{id}:
+    put:
+      tags: [AdminPlans]
+      summary: 更新会员卡商品信息
+      responses:
+        "200": { description: OK }
+
+  /api/admin/v1/plans/{id}/status:
+    patch:
+      tags: [AdminPlans]
+      summary: 切换会员卡上下架状态
+      responses:
+        "200": { description: OK }
+
+  /api/admin/v1/plans/{id}/channel-mappings:
+    get:
+      tags: [AdminPlans]
+      summary: 查询会员卡在各支付渠道的 SKU 映射
+      responses:
+        "200": { description: OK }
+    put:
+      tags: [AdminPlans]
+      summary: 批量保存/更新会员卡渠道 SKU 映射
+      responses:
+        "200": { description: OK }
+
+  /api/admin/v1/orders:
+    get:
+      tags: [AdminOrders]
+      summary: 分页查询交易订单
+      responses:
+        "200": { description: OK }
+
+  /api/admin/v1/orders/{orderNo}:
+    get:
+      tags: [AdminOrders]
+      summary: 查询订单详情（含支付流水、关联订阅、退款记录）
+      responses:
+        "200": { description: OK }
+
+  /api/admin/v1/orders/{orderNo}/close:
+    post:
+      tags: [AdminOrders]
+      summary: 关闭待支付订单
+      responses:
+        "200": { description: OK }
+
+  /api/admin/v1/orders/sandbox-create:
+    post:
+      tags: [AdminOrders]
+      summary: 后台沙箱下单与一键模拟支付（用于四渠道全链路联调测试）
+      responses:
+        "200": { description: OK }
+
+  /api/admin/v1/subscriptions:
+    get:
+      tags: [AdminSubscriptions]
+      summary: 分页查询连续包期订阅
+      responses:
+        "200": { description: OK }
+
+  /api/admin/v1/subscriptions/{subscriptionNo}/simulate-renewal:
+    post:
+      tags: [AdminSubscriptions]
+      summary: 模拟执行一次自动续期扣款并顺延权益
+      responses:
+        "200": { description: OK }
+
+  /api/admin/v1/subscriptions/{subscriptionNo}/cancel:
+    post:
+      tags: [AdminSubscriptions]
+      summary: 关闭自动续费（保留当前周期内有效权益）
+      responses:
+        "200": { description: OK }
+
+  /api/admin/v1/entitlements:
+    get:
+      tags: [AdminEntitlements]
+      summary: 分页查询用户会员权益台账
+      responses:
+        "200": { description: OK }
+
+  /api/admin/v1/refunds:
+    get:
+      tags: [AdminRefunds]
+      summary: 分页查询退款单
+      responses:
+        "200": { description: OK }
+    post:
+      tags: [AdminRefunds]
+      summary: 对已支付订单发起退款（可选同步扣减会员权益）
+      responses:
+        "200": { description: OK }
+
+  /api/admin/v1/channels:
+    get:
+      tags: [AdminChannels]
+      summary: 获取四支付渠道配置列表
+      responses:
+        "200": { description: OK }
+
+  /api/admin/v1/channels/{channel}:
+    put:
+      tags: [AdminChannels]
+      summary: 更新指定支付渠道配置
+      responses:
+        "200": { description: OK }
+
+  /api/admin/v1/webhooks:
+    get:
+      tags: [AdminWebhooks]
+      summary: 分页查询渠道回调审计日志
+      responses:
+        "200": { description: OK }
+
+  /api/admin/v1/webhooks/{id}/replay:
+    post:
+      tags: [AdminWebhooks]
+      summary: 重放失败的渠道回调事件
+      responses:
+        "200": { description: OK }
+
+  /api/trade/v1/orders:
+    post:
+      tags: [TradeRuntime]
+      summary: 客户端幂等创建交易订单并获取渠道支付凭证
+      responses:
+        "200": { description: OK }
+
+  /api/trade/v1/iap/apple/verify:
+    post:
+      tags: [TradeRuntime]
+      summary: Apple IAP 购买票据/交易核销接口
+      responses:
+        "200": { description: OK }
+
+  /api/trade/v1/iap/google/verify:
+    post:
+      tags: [TradeRuntime]
+      summary: Google Play purchaseToken 核销接口
+      responses:
+        "200": { description: OK }
+
+  /api/trade/v1/webhooks/{channel}:
+    post:
+      tags: [ChannelWebhooks]
+      summary: 统一渠道异步通知入口（alipay / wechat / apple / google）
+      parameters:
+        - name: channel
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [alipay, wechat, apple, google]
+      responses:
+        "200": { description: OK }
+
+  /api/capp/v1/plans:
+    get:
+      tags: [CappCatalog]
+      summary: C端获取在售会员卡目录（按平台过滤渠道并按用户计算首期特惠资格）
+      responses:
+        "200": { description: OK }
+
+  /api/capp/v1/channels:
+    get:
+      tags: [CappCatalog]
+      summary: C端获取当前客户端平台可用支付渠道列表
+      responses:
+        "200": { description: OK }
+
+  /api/capp/v1/membership:
+    get:
+      tags: [CappMembership]
+      summary: C端查询当前用户 VIP 权益状态、剩余天数与连续包期订阅
+      responses:
+        "200": { description: OK }
+
+  /api/capp/v1/orders:
+    get:
+      tags: [CappOrders]
+      summary: C端分页查询个人交易订单
+      responses:
+        "200": { description: OK }
+    post:
+      tags: [CappOrders]
+      summary: C端幂等创建会员卡订单并获取三方支付 ACL 预下单凭证
+      responses:
+        "200": { description: OK }
+
+  /api/capp/v1/orders/{orderNo}:
+    get:
+      tags: [CappOrders]
+      summary: C端查询个人订单详情（校验订单归属）
+      responses:
+        "200": { description: OK }
+
+  /api/capp/v1/orders/{orderNo}/cancel:
+    post:
+      tags: [CappOrders]
+      summary: C端取消本人待支付订单
+      responses:
+        "200": { description: OK }
+
+  /api/capp/v1/orders/{orderNo}/sync-status:
+    post:
+      tags: [CappOrders]
+      summary: C端主动同步/补偿三方支付状态
+      responses:
+        "200": { description: OK }
+
+  /api/capp/v1/iap/apple/verify:
+    post:
+      tags: [CappIap]
+      summary: C端 Apple IAP 票据核销
+      responses:
+        "200": { description: OK }
+
+  /api/capp/v1/iap/google/verify:
+    post:
+      tags: [CappIap]
+      summary: C端 Google Play 购买核销
+      responses:
+        "200": { description: OK }
+
+  /api/capp/v1/iap/restore:
+    post:
+      tags: [CappIap]
+      summary: C端 Apple/Google 恢复购买（Restore Purchases）
+      responses:
+        "200": { description: OK }
+
+  /api/capp/v1/subscriptions/{subscriptionNo}/cancel:
+    post:
+      tags: [CappMembership]
+      summary: C端用户自助关闭自动续费
+      responses:
+        "200": { description: OK }
+
+  /api/capp/v1/webhooks/{channel}:
+    post:
+      tags: [CappWebhooks]
+      summary: C端 DDD 渠道异步回调统一入口
+      parameters:
+        - name: channel
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [alipay, wechat, apple, google]
+      responses:
+        "200": { description: OK }
+
+components:
+  schemas:
+    BillingMode:
+      type: string
+      enum: [ONE_TIME, AUTO_RENEW]
+    PeriodType:
+      type: string
+      enum: [MONTHLY, QUARTERLY, YEARLY]
+    PlanStatus:
+      type: string
+      enum: [DRAFT, ON_SALE, OFF_SALE]
+    PaymentChannel:
+      type: string
+      enum: [ALIPAY, WECHAT_PAY, APPLE_IAP, GOOGLE_PLAY]
+    OrderType:
+      type: string
+      enum: [INITIAL_PURCHASE, AUTO_RENEWAL]
+    OrderStatus:
+      type: string
+      enum: [PENDING_PAY, PAID, CLOSED, REFUNDED, PARTIAL_REFUNDED, FAILED]
+    SubscriptionStatus:
+      type: string
+      enum: [ACTIVE, GRACE_PERIOD, CANCELLED, EXPIRED, REVOKED]
+    EntitlementStatus:
+      type: string
+      enum: [ACTIVE, EXPIRED, REVOKED]
+    RefundStatus:
+      type: string
+      enum: [PENDING, SUCCESS, FAILED]
+    ApiResponse:
+      type: object
+      properties:
+        code: { type: string, example: "OK" }
+        message: { type: string, example: "success" }
+        data: {}
+        timestamp: { type: string, format: date-time }
