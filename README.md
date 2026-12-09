@@ -12,6 +12,7 @@
 │   └── skills/               # 按需触发的标准作业流（SOP）
 ├── apps/                     # 多端应用源码目录（每端内含局部 AGENTS.md）
 │   ├── admin/                # B端管理后台页面（Web Admin）
+│   ├── web/                  # C端 Web 健身应用（KappFit Web）
 │   ├── mobile/               # APP端客户端（Mobile Client）
 │   └── server/               # 后端服务端（Backend Server）
 ├── contracts/                # 跨端接口契约单一事实来源（OpenAPI / Schema 等）

@@ -9,6 +9,7 @@
 | `.agents/rules/` | Antigravity 项目规则（编码质量、Spec 优先等约束） |
 | `.agents/skills/` | Antigravity 按需技能（需求规格生成、代码自检清单等 SOP） |
 | `apps/admin/` | B端管理后台页面（含局部 `AGENTS.md`） |
+| `apps/web/` | C端 Web 健身客户端（含局部 `AGENTS.md`） |
 | `apps/mobile/` | APP端客户端（含局部 `AGENTS.md`） |
 | `apps/server/` | 后端服务端（含局部 `AGENTS.md`） |
 | `contracts/` | 跨端接口契约中心（API/Schema 单一事实来源） |

@@ -15,4 +15,5 @@
 | `0000` | [ADR 模板](./0000-template.md) | Template | — |
 | `0001` | [交易中心技术栈选型与多渠道架构设计](./0001-trade-center-tech-stack-and-architecture.md) | Accepted | 2026-12-07 |
 | `0002` | [C端交易后端四层 DDD 架构与三方支付防腐层（ACL）设计](./0002-capp-ddd-architecture-and-payment-acl.md) | Accepted | 2026-12-08 |
-| `0003` | [APP 端（apps/mobile）原生技术栈选型与契约防腐层设计（当前聚焦 iOS）](./0003-mobile-dual-native-architecture.md) | Accepted (iOS-only) | 2026-12-08 |
+| `0003` | [APP 端（apps/mobile）双原生技术栈选型与契约防腐层设计](./0003-mobile-dual-native-architecture.md) | Deprecated (Removed) | 2026-12-08 |
+| `0004` | [C端 Web 运动健身端（apps/web）技术栈与交易闭环架构](./0004-c-end-web-fitness-architecture.md) | Accepted | 2026-12-08 |

@@ -1,6 +1,6 @@
 # ADR-0003: APP 端（apps/mobile）双原生技术栈选型与契约防腐层设计
 
-- **状态**：Accepted（2026-12-08 调整：已移除 `apps/mobile/android/`，当前仅保留 `apps/mobile/ios/` 原生 iOS 客户端）
+- **状态**：Deprecated（2026-12-08 移除 Android，2026-12-09 清空 iOS；移动端代码已全部移除，当前聚焦服务端 `apps/server`、B端后台 `apps/admin` 与 C端 Web `apps/web`）
 - **日期**：2026-12-08
 
 ## 背景与问题（Context）

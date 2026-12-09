@@ -4,12 +4,13 @@
 
 ## 1. 项目定位与多端技术栈
 
-- **当前状态**：交易中心已落地 `apps/server` 与 `apps/admin` 全链路闭环（详见 [ADR-0001](./adr/0001-trade-center-tech-stack-and-architecture.md)），并已交付原生 iOS 健身客户端 `apps/mobile/ios/`（详见 [ADR-0003](./adr/0003-mobile-dual-native-architecture.md)）。
+- **当前状态**：交易中心已落地 `apps/server`、`apps/admin` 与 **C端 Web 健身应用 `apps/web/`** 全链路闭环（详见 [ADR-0001](./adr/0001-trade-center-tech-stack-and-architecture.md) 与 [ADR-0004](./adr/0004-c-end-web-fitness-architecture.md)）；`apps/mobile/` 当前为空置预留目录。
 
 | 端 / 模块 | 目录 | 职责说明 | 技术栈 / 契约格式 |
 | :--- | :--- | :--- | :--- |
 | B端管理后台 | `apps/admin/` | 运营、管理与配置 Web 后台 | React 18 + TypeScript + Vite 6 + Ant Design 5 |
-| APP端 | `apps/mobile/ios/` | 面向终端用户的 iOS 原生健身应用 | iOS (Swift 6.0 + SwiftUI + StoreKit 2) |
+| C端 Web 健身端 | `apps/web/` | 面向终端用户的运动健身与会员购买 Web 端 | React 18 + TypeScript + Vite 6 + Tailwind CSS + TanStack Query + Zustand |
+| APP端（预留） | `apps/mobile/` | 移动端客户端预留目录（原客户端代码已清空） | 暂未启用 |
 | 后端服务端 | `apps/server/` | 领域逻辑、权限认证、持久化与 API | Spring Boot 3.3.5 + Java 17 + MyBatis 3.0.3 + MySQL 8.0 + Flyway |
 | 跨端接口契约 | `contracts/` | 三端接口协议单一事实来源 | OpenAPI 3.1 (`contracts/trade-center-openapi.yaml`) |
 
@@ -18,6 +19,7 @@
 | 路径 | 职责 | 依赖方向 |
 | :--- | :--- | :--- |
 | `apps/admin/` | B端管理后台页面与端内测试 | 仅消费 `contracts/`，可复用 `packages/` |
+| `apps/web/` | C端 Web 运动健身与会员购买端 | 仅消费 `contracts/`，可复用 `packages/` |
 | `apps/mobile/` | APP端页面逻辑与端内测试 | 仅消费 `contracts/`，可复用 `packages/` |
 | `apps/server/` | 服务端业务、数据访问与端内测试 | 实现 `contracts/`，可复用 `packages/` |
 | `contracts/` | 对外 API 契约与 Schema 定义 | 零运行时业务依赖 |
